@@ -45,8 +45,8 @@ export function HeritageCursor() {
     <div
       ref={ringRef}
       aria-hidden
-      className={`pointer-events-none fixed top-0 left-0 z-[200] flex items-center justify-center rounded-full border border-gold text-[10px] font-medium tracking-[0.2em] text-gold transition-[width,height,background-color] duration-300 ${
-        big ? "h-20 w-20 bg-charcoal/75" : "h-6 w-6"
+      className={`pointer-events-none fixed top-0 left-0 z-[200] flex items-center justify-center rounded-full border border-gold/85 text-[9px] font-medium tracking-[0.1em] whitespace-nowrap text-gold transition-[width,height,background-color] duration-300 ${
+        big ? "h-[50px] w-[50px] bg-charcoal/65" : "h-5 w-5"
       }`}
     >
       {label}
