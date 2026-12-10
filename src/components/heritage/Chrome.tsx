@@ -1,0 +1,81 @@
+import { Link } from "@tanstack/react-router";
+
+import { milestones } from "@/data/heritageData";
+
+import { DrumMotif } from "./DrumMotif";
+import { useJourney } from "./JourneyEngine";
+
+const tab =
+  "whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 text-xs font-medium tracking-wide transition-colors sm:px-4 sm:text-sm";
+
+export function HeritageHeader() {
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 text-ink sm:px-8">
+      <Link to="/" className="flex min-w-0 items-center gap-3" data-cursor="KHÁM PHÁ">
+        <DrumMotif className="h-9 w-9 shrink-0 text-accent-ink" />
+        <span className="hidden truncate font-display text-lg leading-none sm:block">
+          Traditions <span className="text-accent-ink italic">meets</span> Modernity
+        </span>
+      </Link>
+      <nav
+        aria-label="Chuyển tab"
+        className="flex shrink-0 items-center gap-1 rounded-full border border-line/50 p-1"
+      >
+        <Link
+          to="/"
+          className={tab}
+          activeOptions={{ exact: true }}
+          activeProps={{ className: "bg-crimson text-ivory" }}
+          data-cursor="KHÁM PHÁ"
+        >
+          Hành Trình Di Sản
+        </Link>
+        <Link
+          to="/dau-truong"
+          className={tab}
+          activeProps={{ className: "bg-crimson text-ivory" }}
+          data-cursor="KHÁM PHÁ"
+        >
+          Đấu Trường Di Sản
+        </Link>
+      </nav>
+    </header>
+  );
+}
+
+/** Mini scroll: live progress bar plus jump points for every chapter. */
+export function Scrubber() {
+  const { jumpTo, activeChapter } = useJourney();
+  return (
+    <nav
+      aria-label="Thanh trường quyển"
+      className="fixed inset-x-0 bottom-0 z-50 px-4 pb-3 text-ink sm:px-8"
+    >
+      <div className="relative h-px bg-line/40">
+        <div
+          data-progress-fill
+          className="absolute inset-x-0 -top-px h-[3px] origin-left scale-x-0 bg-gold"
+        />
+      </div>
+      <ol className="mt-2 flex items-center justify-between gap-4 overflow-x-auto text-[11px] tracking-[0.14em] whitespace-nowrap uppercase [scrollbar-width:none]">
+        {milestones.map((m) => {
+          const on = m.id === activeChapter;
+          return (
+            <li key={m.id}>
+              <button
+                type="button"
+                data-cursor="KHÁM PHÁ"
+                aria-current={on ? "step" : undefined}
+                onClick={() => jumpTo(m.id)}
+                className={`flex items-center gap-2 py-2 transition-opacity ${on ? "text-accent-ink" : "opacity-60 hover:opacity-100"}`}
+              >
+                <span className={`h-1.5 w-1.5 rotate-45 ${on ? "bg-gold" : "bg-line"}`} />
+                {m.label}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

@@ -1,0 +1,267 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-crimson: var(--crimson);
+  --color-ivory: var(--ivory);
+  --color-wood: var(--wood);
+  --color-charcoal: var(--charcoal);
+  --color-gold: var(--gold);
+  --color-surface: var(--j-bg);
+  --color-ink: var(--j-fg);
+  --color-line: var(--j-line);
+  --color-accent-ink: var(--j-accent);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  /* Modern Vietnamese Heritage palette */
+  --crimson: oklch(0.476 0.148 26.9);
+  --ivory: oklch(0.944 0.022 76.5);
+  --wood: oklch(0.602 0.059 61.8);
+  --charcoal: oklch(0.268 0.008 59.3);
+  --gold: oklch(0.711 0.101 78.4);
+  /* Polished-bronze extremes, used with --gold for metal (dragon, pass). */
+  --bronze-hi: oklch(0.972 0.05 96);
+  --bronze-lo: oklch(0.42 0.08 72);
+  --radius: 0.625rem;
+  --background: oklch(0.944 0.022 76.5);
+  --foreground: oklch(0.268 0.008 59.3);
+  --card: oklch(0.944 0.022 76.5);
+  --card-foreground: oklch(0.268 0.008 59.3);
+  --popover: oklch(0.944 0.022 76.5);
+  --popover-foreground: oklch(0.268 0.008 59.3);
+  --primary: oklch(0.476 0.148 26.9);
+  --primary-foreground: oklch(0.944 0.022 76.5);
+  --secondary: oklch(0.9 0.03 76);
+  --secondary-foreground: oklch(0.268 0.008 59.3);
+  --muted: oklch(0.9 0.03 76);
+  --muted-foreground: oklch(0.45 0.03 60);
+  --accent: oklch(0.711 0.101 78.4);
+  --accent-foreground: oklch(0.268 0.008 59.3);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.82 0.04 70);
+  --input: oklch(0.82 0.04 70);
+  --ring: oklch(0.711 0.101 78.4);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/*
+ * Heritage surface: --t1 (ivory -> charcoal) and --t2 (crimson aura) are numbers 0..1
+ * written by the scroll engine; every surface colour derives from them here.
+ */
+:root,
+.heritage-surface {
+  --j-bg: color-mix(in oklab, var(--ivory), var(--charcoal) calc(var(--t1, 0) * 100%));
+  --j-fg: color-mix(in oklab, var(--charcoal), var(--ivory) calc(var(--t1, 0) * 100%));
+  --j-line: color-mix(in oklab, var(--wood), var(--gold) calc(var(--t1, 0) * 100%));
+  --j-accent: color-mix(in oklab, var(--crimson), var(--gold) calc(var(--t1, 0) * 100%));
+}
+
+.heritage-surface {
+  background-color: var(--j-bg);
+  color: var(--j-fg);
+}
+
+.heritage-aura {
+  opacity: var(--t2, 0);
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 110%, color-mix(in oklab, var(--crimson) 85%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 0%, color-mix(in oklab, var(--crimson) 35%, transparent), transparent 70%);
+}
+
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.22;
+}
+
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* Illustration micro-motion, played only while the card is hovered or focused. */
+.ill-vib, .ill-ripple, .ill-sway, .ill-spin, .ill-pop, .ill-fan {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ill-sway { transform-origin: 50% 0%; }
+.ill-fan { transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .ill-vib, .group:focus-within .ill-vib { animation: ill-vib 0.12s linear infinite; }
+  .group:hover .ill-ripple, .group:focus-within .ill-ripple { animation: ill-ripple 1.4s ease-out infinite; }
+  .group:hover .ill-sway, .group:focus-within .ill-sway { animation: ill-sway 1.6s ease-in-out infinite; }
+  .group:hover .ill-spin, .group:focus-within .ill-spin { animation: ill-spin 6s linear infinite; }
+  .group:hover .ill-pop, .group:focus-within .ill-pop { animation: ill-pop 0.5s ease-in-out infinite alternate; }
+  .group:hover .ill-fan, .group:focus-within .ill-fan { animation: ill-fan 1.8s ease-in-out infinite; }
+  .drum-turn { animation: ill-spin 90s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .float-slow { animation: float-slow 6s ease-in-out infinite; }
+}
+@keyframes ill-vib { 0%,100% { transform: translateY(-0.7px); } 50% { transform: translateY(0.7px); } }
+@keyframes ill-ripple { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes ill-sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes ill-spin { to { transform: rotate(360deg); } }
+@keyframes ill-pop { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+@keyframes ill-fan { 0%,100% { transform: rotate(-7deg) scale(0.96); } 50% { transform: rotate(7deg) scale(1.03); } }
+@keyframes float-slow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* Thẻ Di Sản Số: bronze metal, embossed drum and the holographic sweep. */
+.pass-metal {
+  background-image: linear-gradient(135deg, var(--bronze-hi), var(--gold) 45%, var(--bronze-lo));
+}
+.pass-ink { color: var(--bronze-hi); }
+.pass-emboss {
+  color: color-mix(in oklab, var(--crimson) 82%, var(--gold));
+  filter:
+    drop-shadow(-1px -1px 0 color-mix(in oklab, var(--bronze-hi) 45%, transparent))
+    drop-shadow(1.5px 1.5px 0 color-mix(in oklab, var(--charcoal) 70%, transparent));
+}
+.pass-holo,
+.pass-glare {
+  background-size: 280% 280%;
+  background-image: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in oklab, var(--bronze-hi) 80%, transparent) 41%,
+    color-mix(in oklab, var(--gold) 70%, transparent) 46%,
+    transparent 53%,
+    color-mix(in oklab, var(--ivory) 55%, transparent) 60%,
+    transparent 68%
+  );
+}
+.pass-holo { mix-blend-mode: overlay; }
+.pass-glare { opacity: 0.16; }
+.pass-swing { transform-origin: 50% 0%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pass-swing { animation: pass-swing 5.5s ease-in-out infinite; }
+}
+@keyframes pass-swing { 0%,100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
