@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Globe } from "lucide-react";
+import { Globe, MoveHorizontal } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { getMilestones } from "@/data/heritageTranslations";
 import { LOCALES, LOCALE_LABELS, setLocale, useLocale, useUi } from "@/lib/i18n";
@@ -82,6 +83,40 @@ export function HeritageHeader() {
         <LanguageSwitcher />
       </div>
     </header>
+  );
+}
+
+/** Temporary bottom hint guiding visitors to scroll or drag horizontally. */
+export function ScrollHint() {
+  const ui = useUi();
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const hide = () => setVisible(false);
+    const timer = window.setTimeout(hide, 6500);
+    window.addEventListener("wheel", hide, { passive: true, once: true });
+    window.addEventListener("pointerdown", hide, { passive: true, once: true });
+    window.addEventListener("keydown", hide, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("wheel", hide);
+      window.removeEventListener("pointerdown", hide);
+      window.removeEventListener("keydown", hide);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-live="polite"
+      className={`pointer-events-none fixed bottom-16 left-1/2 z-40 -translate-x-1/2 transition-all duration-700 ${
+        visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+      }`}
+    >
+      <div className="inline-flex items-center gap-2 rounded-full border border-line/50 bg-surface/85 px-4 py-1.5 text-xs font-medium tracking-wide text-ink shadow-md backdrop-blur-sm">
+        <MoveHorizontal className="h-3.5 w-3.5 shrink-0 text-accent-ink" aria-hidden />
+        <span className="whitespace-nowrap">{ui.hero.scrollHint}</span>
+      </div>
+    </div>
   );
 }
 

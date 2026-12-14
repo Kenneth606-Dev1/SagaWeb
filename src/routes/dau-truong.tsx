@@ -12,7 +12,6 @@ import {
 } from "@/components/heritage/ArenaGames";
 import { HeritageHeader } from "@/components/heritage/Chrome";
 import { DrumMotif } from "@/components/heritage/DrumMotif";
-import { HeritageCursor } from "@/components/heritage/HeritageCursor";
 import {
   CONQUER_SCORE,
   GAME_IDS,
@@ -234,7 +233,6 @@ function Arena() {
 
       <PassModal open={passOpen} onClose={() => setPassOpen(false)} />
       <div aria-hidden className="paper-grain pointer-events-none absolute inset-0" />
-      <HeritageCursor />
     </div>
   );
 }

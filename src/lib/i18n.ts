@@ -103,6 +103,7 @@ export type UiCopy = {
     statInstruments: string;
     statMvs: string;
     drumAlt: string;
+    scrollHint: string;
   };
   journey: {
     chapterPrefix: string;
@@ -248,6 +249,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       statInstruments: "nhạc cụ dân tộc",
       statMvs: "MV giao thoa",
       drumAlt: "Mặt trống đồng Đông Sơn",
+      scrollHint: "Cuộn chuột hoặc kéo ngang để khám phá",
     },
     journey: {
       chapterPrefix: "Chương",
@@ -412,6 +414,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       statInstruments: "folk instruments",
       statMvs: "fusion music videos",
       drumAlt: "Dong Son Bronze Drum Face",
+      scrollHint: "Scroll or drag horizontally to explore",
     },
     journey: {
       chapterPrefix: "Chapter",
@@ -576,6 +579,7 @@ export const UI_COPY: Record<Locale, UiCopy> = {
       statInstruments: "instruments folkloriques",
       statMvs: "clips fusion",
       drumAlt: "Face du tambour de bronze de Đông Sơn",
+      scrollHint: "Faites défiler ou glissez pour explorer",
     },
     journey: {
       chapterPrefix: "Chapitre",

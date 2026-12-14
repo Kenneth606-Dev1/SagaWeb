@@ -12,11 +12,10 @@ import {
 } from "@/data/heritageTranslations";
 import { useLocale, useUi } from "@/lib/i18n";
 
-import { HeritageHeader, Scrubber } from "./Chrome";
+import { HeritageHeader, ScrollHint, Scrubber } from "./Chrome";
 import { SacredGuardians } from "./SacredGuardians";
 
 import { CloudMotif, DrumMotif, HeroDrumVector } from "./DrumMotif";
-import { HeritageCursor } from "./HeritageCursor";
 import { HeritagePassCard, HeritagePassPanel } from "./HeritagePass";
 import { Illustration } from "./illustrations";
 import { JourneyEngine, useJourney } from "./JourneyEngine";
@@ -194,8 +193,11 @@ function StationCard({
       data-station
       className={`relative z-[15] w-[min(82vw,23rem)] shrink-0 self-center ${high ? "-translate-y-[5vh]" : "translate-y-[5vh]"}`}
     >
-      <div data-skew className="group will-change-transform">
-        <div className="h-[clamp(9rem,27vh,19rem)] overflow-hidden border border-line bg-ivory shadow-[0_24px_60px_-30px_var(--charcoal)]">
+      <div
+        data-skew
+        className="group overflow-hidden rounded-2xl border border-line/50 shadow-[0_24px_60px_-30px_var(--charcoal)] will-change-transform"
+      >
+        <div className="h-[clamp(9rem,27vh,19rem)] overflow-hidden border-b border-line/40 bg-ivory">
           <div data-parallax="-0.05" className="-ml-[8%] h-full w-[116%] will-change-transform">
             <Illustration id={item.id} label={item.name} />
           </div>
@@ -292,10 +294,10 @@ function InstrumentHall({ onWatch }: { onWatch: Watch }) {
         >
           <div
             data-skew
-            className="group border border-line/40 bg-surface/90 p-5 transition-[border-color,box-shadow] duration-500 will-change-transform hover:border-gold hover:shadow-[0_0_0_1px_var(--gold),0_0_50px_-8px_var(--gold)] sm:p-6"
+            className="group rounded-2xl border border-line/40 bg-surface/90 p-5 transition-[border-color,box-shadow] duration-500 will-change-transform hover:border-gold hover:shadow-[0_0_0_1px_var(--gold),0_0_50px_-8px_var(--gold)] sm:p-6"
           >
             <p className="font-display text-6xl leading-none text-accent-ink/90">{item.code}</p>
-            <div className="mt-3 h-[clamp(7rem,21vh,15rem)] overflow-hidden border border-line/60 bg-ivory">
+            <div className="mt-3 h-[clamp(7rem,21vh,15rem)] overflow-hidden rounded-xl border border-line/60 bg-ivory">
               <Illustration id={item.id} label={item.name} />
             </div>
             <h3 className="mt-4 font-display text-xl leading-tight">{item.name}</h3>
@@ -387,6 +389,7 @@ export function Journey() {
           <>
             <SacredGuardians />
             <HeritageHeader />
+            <ScrollHint />
             <Scrubber />
             <Modal item={watching} onClose={close} />
           </>
@@ -394,7 +397,6 @@ export function Journey() {
       >
         <Track onWatch={setWatching} />
       </JourneyEngine>
-      <HeritageCursor />
     </>
   );
 }
