@@ -1,4 +1,5 @@
 import { PIECES } from "@/lib/drumGeometry";
+import { UI_COPY, type Locale } from "@/lib/i18n";
 import {
   GAME_IDS,
   CONQUER_SCORE,
@@ -68,16 +69,19 @@ function drum(ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: numb
 }
 
 /** Draws the pass at 1200x1680 and returns it as a PNG. */
-export async function renderPassPng(pass: PassState): Promise<Blob> {
-  const name = pass.name.trim() || DEFAULT_PASS_NAME;
+export async function renderPassPng(pass: PassState, locale: Locale = "vi"): Promise<Blob> {
+  const copy = UI_COPY[locale].pass;
+  const name = pass.name.trim() || copy.defaultName;
   const total = totalScore(pass);
-  const rank = rankFor(total);
+  const rank = rankFor(total, locale);
+  const kickerUpper = copy.cardKicker.toUpperCase();
+  const holderUpper = copy.holderLabel.toUpperCase();
   try {
     await Promise.all([
       document.fonts.load(`700 96px ${DISPLAY}`, name + rank),
       document.fonts.load(`italic 500 64px ${DISPLAY}`, rank),
-      document.fonts.load(`500 30px ${SANS}`, "THẺ DI SẢN SỐ Tổng điểm tích lũy Mini-game chinh phục"),
-      document.fonts.load(`600 30px ${SANS}`, "THẺ DI SẢN SỐ"),
+      document.fonts.load(`500 30px ${SANS}`, `${kickerUpper} ${copy.pngTotalLabel} ${copy.pngConqueredLabel}`),
+      document.fonts.load(`600 30px ${SANS}`, kickerUpper),
     ]);
   } catch {
     // Fallback fonts still give a readable card.
@@ -137,7 +141,7 @@ export async function renderPassPng(pass: PassState): Promise<Blob> {
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = GOLD;
   ctx.font = `600 34px ${SANS}`;
-  spaced(ctx, "THẺ DI SẢN SỐ", 110, 250, 11);
+  spaced(ctx, kickerUpper, 110, 250, 11);
   ctx.fillStyle = IVORY;
   ctx.font = `500 58px ${DISPLAY}`;
   ctx.fillText("Traditions", 110, 340);
@@ -150,7 +154,7 @@ export async function renderPassPng(pass: PassState): Promise<Blob> {
 
   ctx.fillStyle = GOLD;
   ctx.font = `500 28px ${SANS}`;
-  spaced(ctx, "NGƯỜI GIỮ THẺ", 110, 640, 8);
+  spaced(ctx, holderUpper, 110, 640, 8);
   ctx.fillStyle = IVORY;
   fit(ctx, name, (px) => `700 ${px}px ${DISPLAY}`, 124, 56, W - 220);
   ctx.fillText(name, 110, 770);
@@ -168,8 +172,8 @@ export async function renderPassPng(pass: PassState): Promise<Blob> {
     ctx.font = `700 132px ${DISPLAY}`;
     ctx.fillText(value, x, 1390);
   };
-  stat("TỔNG ĐIỂM TÍCH LŨY", String(total), 110);
-  stat("MINI-GAME CHINH PHỤC", `${conqueredCount(pass)}/${GAME_IDS.length}`, 640);
+  stat(copy.pngTotalLabel, String(total), 110);
+  stat(copy.pngConqueredLabel, `${conqueredCount(pass)}/${GAME_IDS.length}`, 640);
 
   // One diamond per mini-game, filled once conquered.
   GAME_IDS.forEach((id, i) => {
@@ -189,7 +193,7 @@ export async function renderPassPng(pass: PassState): Promise<Blob> {
   ctx.globalAlpha = 0.8;
   ctx.font = `500 26px ${SANS}`;
   ctx.textAlign = "right";
-  ctx.fillText("11 loại hình · 11 nhạc cụ · 22 MV giao thoa", W - 110, 1510);
+  ctx.fillText(copy.pngFooter, W - 110, 1510);
 
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("PNG export failed"))), "image/png"),

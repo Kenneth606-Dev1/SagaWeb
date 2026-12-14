@@ -8,11 +8,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { HeritageItem } from "@/data/heritageData";
+import { useUi } from "@/lib/i18n";
 import { extractYouTubeId } from "@/lib/youtube";
 
 type Props = { item: HeritageItem | null; onClose: () => void };
 
 export function MvModal({ item, onClose }: Props) {
+  const ui = useUi();
   const id = item ? extractYouTubeId(item.youtube) : null;
   return (
     <Dialog open={item !== null} onOpenChange={(open) => !open && onClose()}>
@@ -35,12 +37,12 @@ export function MvModal({ item, onClose }: Props) {
                 />
               ) : (
                 <p className="flex h-full items-center justify-center text-sm text-ivory/70">
-                  Không đọc được video từ đường dẫn này.
+                  {ui.modal.invalidUrl}
                 </p>
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-ivory/60">Video không phát được? Mở thẳng trên YouTube.</p>
+              <p className="text-xs text-ivory/60">{ui.modal.fallbackHint}</p>
               <a
                 href={item.youtube.replace(/^http:/, "https:")}
                 target="_blank"
@@ -48,7 +50,7 @@ export function MvModal({ item, onClose }: Props) {
                 className="inline-flex items-center gap-2 rounded-full bg-crimson px-4 py-2 text-sm font-medium text-ivory transition-colors hover:bg-gold hover:text-charcoal"
               >
                 <ExternalLink className="h-4 w-4" />
-                Mở trực tiếp trên YouTube
+                {ui.modal.openYoutube}
               </a>
             </div>
           </>

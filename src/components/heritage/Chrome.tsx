@@ -1,44 +1,86 @@
 import { Link } from "@tanstack/react-router";
+import { Globe } from "lucide-react";
 
-import { milestones } from "@/data/heritageData";
+import { getMilestones } from "@/data/heritageTranslations";
+import { LOCALES, LOCALE_LABELS, setLocale, useLocale, useUi } from "@/lib/i18n";
 
 import { DrumMotif } from "./DrumMotif";
 import { useJourney } from "./JourneyEngine";
 
 const tab =
-  "whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 text-xs font-medium tracking-wide transition-colors sm:px-4 sm:text-sm";
+  "whitespace-nowrap rounded-full border border-transparent px-2.5 py-1.5 text-[11px] font-medium tracking-wide transition-colors sm:px-4 sm:text-sm";
+
+export function LanguageSwitcher() {
+  const locale = useLocale();
+  const ui = useUi();
+
+  return (
+    <div
+      role="group"
+      aria-label={ui.header.langAria}
+      className="flex shrink-0 items-center gap-0.5 rounded-full border border-line/50 p-1"
+    >
+      <Globe className="ml-1.5 mr-0.5 hidden h-3.5 w-3.5 opacity-70 sm:block" aria-hidden />
+      {LOCALES.map((code) => {
+        const active = locale === code;
+        const meta = LOCALE_LABELS[code];
+        return (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLocale(code)}
+            aria-pressed={active}
+            title={meta.name}
+            className={`rounded-full px-2 py-1 text-[11px] font-semibold tracking-wider transition-colors sm:px-2.5 ${
+              active
+                ? "bg-gold text-charcoal"
+                : "opacity-75 hover:bg-line/15 hover:opacity-100"
+            }`}
+          >
+            {meta.code}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function HeritageHeader() {
+  const ui = useUi();
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 text-ink sm:px-8">
-      <Link to="/" className="flex min-w-0 items-center gap-3" data-cursor="KHÁM PHÁ">
+    <header className="fixed inset-x-0 top-0 z-50 grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 text-ink sm:gap-3 sm:px-8">
+      <Link to="/" className="flex min-w-0 items-center gap-3" data-cursor={ui.cursor.explore}>
         <DrumMotif className="h-9 w-9 shrink-0 text-accent-ink" />
-        <span className="hidden truncate font-display text-lg leading-none sm:block">
+        <span className="hidden truncate font-display text-lg leading-none md:block">
           Traditions <span className="text-accent-ink italic">meets</span> Modernity
         </span>
       </Link>
-      <nav
-        aria-label="Chuyển tab"
-        className="flex shrink-0 items-center gap-1 rounded-full border border-line/50 p-1"
-      >
-        <Link
-          to="/"
-          className={tab}
-          activeOptions={{ exact: true }}
-          activeProps={{ className: "bg-crimson text-ivory" }}
-          data-cursor="KHÁM PHÁ"
+      <div className="flex shrink-0 items-center gap-2">
+        <nav
+          aria-label={ui.header.navAria}
+          className="flex shrink-0 items-center gap-1 rounded-full border border-line/50 p-1"
         >
-          Hành Trình Di Sản
-        </Link>
-        <Link
-          to="/dau-truong"
-          className={tab}
-          activeProps={{ className: "bg-crimson text-ivory" }}
-          data-cursor="KHÁM PHÁ"
-        >
-          Đấu Trường Di Sản
-        </Link>
-      </nav>
+          <Link
+            to="/"
+            className={tab}
+            activeOptions={{ exact: true }}
+            activeProps={{ className: "bg-crimson text-ivory" }}
+            data-cursor={ui.cursor.explore}
+          >
+            {ui.header.journeyTab}
+          </Link>
+          <Link
+            to="/dau-truong"
+            className={tab}
+            activeProps={{ className: "bg-crimson text-ivory" }}
+            data-cursor={ui.cursor.explore}
+          >
+            {ui.header.arenaTab}
+          </Link>
+        </nav>
+        <LanguageSwitcher />
+      </div>
     </header>
   );
 }
@@ -46,9 +88,13 @@ export function HeritageHeader() {
 /** Mini scroll: live progress bar plus jump points for every chapter. */
 export function Scrubber() {
   const { jumpTo, activeChapter } = useJourney();
+  const locale = useLocale();
+  const ui = useUi();
+  const milestones = getMilestones(locale);
+
   return (
     <nav
-      aria-label="Thanh trường quyển"
+      aria-label={ui.header.scrubberAria}
       className="fixed inset-x-0 bottom-0 z-50 px-4 pb-3 text-ink sm:px-8"
     >
       <div className="relative h-px bg-line/40">
@@ -64,7 +110,7 @@ export function Scrubber() {
             <li key={m.id}>
               <button
                 type="button"
-                data-cursor="KHÁM PHÁ"
+                data-cursor={ui.cursor.explore}
                 aria-current={on ? "step" : undefined}
                 onClick={() => jumpTo(m.id)}
                 className={`flex items-center gap-2 py-2 transition-opacity ${on ? "text-accent-ink" : "opacity-60 hover:opacity-100"}`}

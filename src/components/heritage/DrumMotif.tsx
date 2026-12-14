@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { PIECES, r2, rand } from "@/lib/drumGeometry";
+import { useUi } from "@/lib/i18n";
 
 const fillOf = {
   ink: "var(--j-fg)",
@@ -92,6 +93,7 @@ export function HeroDrumVector({
   className?: string;
   style?: CSSProperties;
 }) {
+  const ui = useUi();
   return (
     <svg
       viewBox="-112 -112 224 224"
@@ -99,7 +101,7 @@ export function HeroDrumVector({
       style={style}
       shapeRendering="geometricPrecision"
       role="img"
-      aria-label="Mặt trống đồng Đông Sơn"
+      aria-label={ui.hero.drumAlt}
     >
       {/* Concentric structural rings */}
       {[7.5, 10, 31, 33.2, 52, 54.2, 67.2, 69.5, 84.2, 86.4, 96.8, 99.5].map((r, i) => (

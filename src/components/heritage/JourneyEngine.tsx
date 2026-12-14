@@ -11,6 +11,8 @@ import {
   type RefObject,
 } from "react";
 
+import { useUi } from "@/lib/i18n";
+
 type Journey = {
   /** 0 → 1 position along the track, updated every frame. */
   progressRef: RefObject<number>;
@@ -61,6 +63,7 @@ type Props = {
 };
 
 export function JourneyEngine({ children, backdrop, chrome }: Props) {
+  const ui = useUi();
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -294,7 +297,7 @@ export function JourneyEngine({ children, backdrop, chrome }: Props) {
     <JourneyContext.Provider value={value}>
       <div
         ref={rootRef}
-        data-cursor="KÉO"
+        data-cursor={ui.cursor.drag}
         style={{ "--t1": isDarkTheme ? 1 : 0 } as CSSProperties}
         className="heritage-surface fixed inset-0 touch-none overflow-hidden transition-colors duration-700 select-none"
       >

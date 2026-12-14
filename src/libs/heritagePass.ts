@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { UI_COPY, type Locale } from "@/lib/i18n";
+
 /** Scores, titles and browser storage behind the Thẻ Di Sản Số. */
 export const GAME_IDS = ["speed", "genre", "match", "quiz"] as const;
 export type GameId = (typeof GAME_IDS)[number];
@@ -37,16 +39,26 @@ export function conqueredCount(state: PassState): number {
   return GAME_IDS.filter((id) => (state.best[id] ?? 0) >= CONQUER_SCORE).length;
 }
 
-export function rankFor(total: number): string {
-  let title: string = RANKS[0].title;
-  for (const rank of RANKS) if (total >= rank.min) title = rank.title;
-  return title;
+function resolveLocale(locale: unknown): Locale {
+  return locale === "en" || locale === "fr" ? locale : "vi";
+}
+
+export function rankFor(total: number, locale?: Locale | number): string {
+  const titles = UI_COPY[resolveLocale(locale)].pass.ranks;
+  let idx = 0;
+  for (let i = 0; i < RANKS.length; i++) {
+    if (total >= RANKS[i]!.min) idx = i;
+  }
+  return titles[idx] ?? RANKS[0].title;
 }
 
 /** The next title and the points still missing, or null at the top title. */
-export function nextRank(total: number): { title: string; missing: number } | null {
-  const next = RANKS.find((rank) => rank.min > total);
-  return next ? { title: next.title, missing: next.min - total } : null;
+export function nextRank(total: number, locale?: Locale): { title: string; missing: number } | null {
+  const titles = UI_COPY[resolveLocale(locale)].pass.ranks;
+  const idx = RANKS.findIndex((rank) => rank.min > total);
+  if (idx === -1) return null;
+  const next = RANKS[idx]!;
+  return { title: titles[idx] ?? next.title, missing: next.min - total };
 }
 
 /** Keeps only the best score of each mini-game. */

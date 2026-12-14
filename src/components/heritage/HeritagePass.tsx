@@ -21,7 +21,8 @@ import {
   totalScore,
   usePass,
 } from "@/lib/heritagePass";
-import { DEFAULT_PASS_NAME, passFileName, renderPassPng } from "@/lib/passImage";
+import { passFileName, renderPassPng } from "@/lib/passImage";
+import { useLocale, useUi } from "@/lib/i18n";
 
 import { DrumMotif } from "./DrumMotif";
 
@@ -30,6 +31,8 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 /** The hanging 3D pass: swings from its lanyard and tilts toward the pointer. */
 export function HeritagePassCard({ sizeClass = "h-[min(46vh,27rem)]" }: { sizeClass?: string }) {
   const pass = usePass();
+  const locale = useLocale();
+  const ui = useUi();
   const total = totalScore(pass);
   const anchor = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -97,34 +100,40 @@ export function HeritagePassCard({ sizeClass = "h-[min(46vh,27rem)]" }: { sizeCl
 
             <div className="relative flex h-full flex-col p-[8%] pt-[14%]">
               <p className="text-[0.6rem] font-semibold tracking-[0.3em] text-gold uppercase">
-                Thẻ Di Sản Số
+                {ui.pass.cardKicker}
               </p>
               <p className="mt-1 font-display text-sm leading-tight">
                 Traditions <span className="text-gold italic">meets</span> Modernity
               </p>
 
               <div className="mt-auto">
-                <p className="text-[0.55rem] tracking-[0.25em] text-gold uppercase">Người giữ thẻ</p>
+                <p className="text-[0.55rem] tracking-[0.25em] text-gold uppercase">
+                  {ui.pass.holderLabel}
+                </p>
                 <p
                   data-testid="pass-name"
                   className="mt-1 font-display text-[clamp(1.25rem,3.4vh,2rem)] leading-[1.05] font-bold break-words"
                 >
-                  {pass.name.trim() || DEFAULT_PASS_NAME}
+                  {pass.name.trim() || ui.pass.defaultName}
                 </p>
                 <p data-testid="pass-rank" className="pass-ink mt-1 font-display text-base italic">
-                  {rankFor(total)}
+                  {rankFor(total, locale)}
                 </p>
               </div>
 
               <div className="mt-[8%] grid grid-cols-2 gap-3 border-t border-gold/60 pt-3">
                 <div>
-                  <p className="text-[0.5rem] tracking-[0.2em] text-gold uppercase">Tổng điểm</p>
+                  <p className="text-[0.5rem] tracking-[0.2em] text-gold uppercase">
+                    {ui.pass.totalScoreLabel}
+                  </p>
                   <p data-testid="pass-total" className="font-display text-3xl leading-none font-bold">
                     {total}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[0.5rem] tracking-[0.2em] text-gold uppercase">Chinh phục</p>
+                  <p className="text-[0.5rem] tracking-[0.2em] text-gold uppercase">
+                    {ui.pass.conqueredLabel}
+                  </p>
                   <p className="font-display text-3xl leading-none font-bold">
                     {conqueredCount(pass)}/{GAME_IDS.length}
                   </p>
@@ -160,9 +169,11 @@ export function HeritagePassCard({ sizeClass = "h-[min(46vh,27rem)]" }: { sizeCl
 /** Name field, running totals and the PNG download for the pass. */
 export function HeritagePassPanel() {
   const pass = usePass();
+  const locale = useLocale();
+  const ui = useUi();
   const inputId = useId();
   const total = totalScore(pass);
-  const next = nextRank(total);
+  const next = nextRank(total, locale);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -170,7 +181,7 @@ export function HeritagePassPanel() {
     setBusy(true);
     setFailed(false);
     try {
-      await deliverFile(await renderPassPng(pass), passFileName(pass.name));
+      await deliverFile(await renderPassPng(pass, locale), passFileName(pass.name));
     } catch {
       setFailed(true);
     } finally {
@@ -181,7 +192,7 @@ export function HeritagePassPanel() {
   return (
     <div className="w-full max-w-md">
       <label htmlFor={inputId} className="text-[11px] tracking-[0.25em] text-gold uppercase">
-        Tên của bạn
+        {ui.pass.nameLabel}
       </label>
       <input
         id={inputId}
@@ -189,44 +200,48 @@ export function HeritagePassPanel() {
         value={pass.name}
         maxLength={MAX_NAME_LENGTH}
         autoComplete="name"
-        placeholder={DEFAULT_PASS_NAME}
+        placeholder={ui.pass.defaultName}
         onChange={(e) => setPassName(e.target.value)}
         className="mt-2 w-full cursor-text border-b-2 border-gold/60 bg-transparent py-2 font-display text-2xl outline-hidden select-text placeholder:opacity-40 focus-visible:border-gold"
       />
       <dl className="mt-4 grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-6 gap-y-1">
         <div>
-          <dt className="text-[10px] tracking-[0.18em] uppercase opacity-70">Tổng điểm</dt>
+          <dt className="text-[10px] tracking-[0.18em] uppercase opacity-70">
+            {ui.pass.totalScoreLabel}
+          </dt>
           <dd className="font-display text-3xl leading-tight">{total}</dd>
         </div>
         <div>
-          <dt className="text-[10px] tracking-[0.18em] uppercase opacity-70">Chinh phục</dt>
+          <dt className="text-[10px] tracking-[0.18em] uppercase opacity-70">
+            {ui.pass.conqueredLabel}
+          </dt>
           <dd className="font-display text-3xl leading-tight">
             {conqueredCount(pass)}/{GAME_IDS.length}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[10px] tracking-[0.18em] uppercase opacity-70">Danh hiệu</dt>
-          <dd className="font-display text-xl leading-tight text-gold italic">{rankFor(total)}</dd>
+          <dt className="text-[10px] tracking-[0.18em] uppercase opacity-70">{ui.pass.rankLabel}</dt>
+          <dd className="font-display text-xl leading-tight text-gold italic">
+            {rankFor(total, locale)}
+          </dd>
         </div>
       </dl>
       <p className="mt-2 text-xs opacity-70">
-        {next
-          ? `Còn ${next.missing} điểm nữa để trở thành ${next.title}.`
-          : "Bạn đã đạt danh hiệu cao nhất."}
+        {next ? ui.pass.nextRankHint(next.missing, next.title) : ui.pass.topRankHint}
       </p>
       <button
         type="button"
-        data-cursor="TẢI THẺ"
+        data-cursor={ui.cursor.download}
         onClick={download}
         disabled={busy}
         className="mt-4 inline-flex items-center gap-3 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-ivory disabled:opacity-60"
       >
         <Download className="h-4 w-4" />
-        Tải Thẻ Di Sản (.PNG)
+        {ui.pass.downloadBtn}
       </button>
       {failed && (
         <p role="alert" className="mt-2 text-xs text-ivory">
-          Chưa tạo được ảnh thẻ. Bạn thử bấm lại nhé.
+          {ui.pass.downloadError}
         </p>
       )}
     </div>

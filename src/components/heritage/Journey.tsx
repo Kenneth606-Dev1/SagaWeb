@@ -3,14 +3,14 @@ import { ArrowRight, Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { type Chapter, type HeritageItem } from "@/data/heritageData";
 import {
-  chapters,
-  instrumentFamilies,
-  instruments,
-  stations,
-  type Chapter,
-  type HeritageItem,
-} from "@/data/heritageData";
+  getChapters,
+  getInstrumentFamilies,
+  getInstruments,
+  getStations,
+} from "@/data/heritageTranslations";
+import { useLocale, useUi } from "@/lib/i18n";
 
 import { HeritageHeader, Scrubber } from "./Chrome";
 import { SacredGuardians } from "./SacredGuardians";
@@ -83,6 +83,10 @@ function HeroDongSonDrum() {
 
 function Hero() {
   const { jumpTo } = useJourney();
+  const locale = useLocale();
+  const ui = useUi();
+  const stations = getStations(locale);
+  const instruments = getInstruments(locale);
   return (
     <section
       data-chapter="khai-mac"
@@ -98,18 +102,18 @@ function Hero() {
           className="absolute top-[6vh] left-5 z-20 max-w-[15rem] sm:top-[5vh] sm:left-[5vw] sm:max-w-xs"
         >
           <p className="text-[11px] tracking-[0.3em] text-accent-ink uppercase">
-            Cuộn tranh di sản số
+            {ui.hero.kicker}
           </p>
           <p className="mt-3 font-display text-xl leading-snug sm:text-2xl">
-            Giao thoa âm nhạc truyền thống và hiện đại.
+            {ui.hero.subtitle}
           </p>
           <button
             type="button"
-            data-cursor="KHÁM PHÁ"
+            data-cursor={ui.cursor.explore}
             onClick={() => jumpTo("bac-bo")}
             className="mt-5 inline-flex items-center gap-3 rounded-full bg-crimson px-5 py-3 text-sm font-medium text-ivory transition-colors hover:bg-charcoal"
           >
-            Bắt đầu cuộn tranh
+            {ui.hero.cta}
             <ArrowRight className="h-4 w-4" />
           </button>
         </motion.div>
@@ -120,9 +124,9 @@ function Hero() {
           className="absolute top-[5vh] right-[5vw] z-20 hidden gap-8 text-right md:flex"
         >
           {[
-            [String(stations.length), "loại hình nghệ thuật"],
-            [String(instruments.length), "nhạc cụ dân tộc"],
-            [String(stations.length + instruments.length), "MV giao thoa"],
+            [String(stations.length), ui.hero.statArtForms],
+            [String(instruments.length), ui.hero.statInstruments],
+            [String(stations.length + instruments.length), ui.hero.statMvs],
           ].map(([n, label]) => (
             <div key={label}>
               <dd className="font-display text-4xl leading-none">{n}</dd>
@@ -154,12 +158,13 @@ function Hero() {
 }
 
 function Gate({ chapter }: { chapter: Chapter }) {
+  const ui = useUi();
   return (
     <header className="flex w-[min(96vw,56rem)] shrink-0 flex-col justify-center px-[6vw]">
       <div data-parallax="0.2" className="will-change-transform">
         <p className="flex items-center gap-4 text-xs tracking-[0.35em] text-accent-ink uppercase">
           <span className="h-px w-14 bg-line" />
-          Chương {chapter.index}
+          {ui.journey.chapterPrefix} {chapter.index}
         </p>
         <h2 className="mt-5 font-display text-[clamp(3.2rem,9.5vw,9.5rem)] leading-[0.92] font-bold">
           {chapter.titleLines.map((line) => (
@@ -183,6 +188,7 @@ function StationCard({
   high: boolean;
   onWatch: Watch;
 }) {
+  const ui = useUi();
   return (
     <article
       data-station
@@ -195,19 +201,21 @@ function StationCard({
           </div>
         </div>
         <div className="bg-surface/85 p-5 sm:p-6">
-          <p className="text-[11px] tracking-[0.3em] text-accent-ink uppercase">Trạm {item.code}</p>
+          <p className="text-[11px] tracking-[0.3em] text-accent-ink uppercase">
+            {ui.journey.stationPrefix} {item.code}
+          </p>
           <h3 className="mt-1 font-display text-2xl leading-tight">{item.name}</h3>
           <p className="mt-2 text-sm font-medium">{item.work}</p>
           <p className="text-xs opacity-70">{item.artist}</p>
           <p className="mt-2 text-[13px] leading-relaxed opacity-80">{item.feature}</p>
           <button
             type="button"
-            data-cursor="XEM MV"
+            data-cursor={ui.cursor.watchMv}
             className={watchBtn}
             onClick={() => onWatch(item)}
           >
             <Play className="h-3.5 w-3.5" />
-            Xem MV giao thoa
+            {ui.journey.watchMvBtn}
           </button>
         </div>
       </div>
@@ -216,7 +224,8 @@ function StationCard({
 }
 
 function ChapterSection({ chapter, onWatch }: { chapter: Chapter; onWatch: Watch }) {
-  const items = stations.filter((s) => s.chapter === chapter.id);
+  const locale = useLocale();
+  const items = getStations(locale).filter((s) => s.chapter === chapter.id);
   return (
     <section
       data-chapter={chapter.id}
@@ -235,30 +244,36 @@ function ChapterSection({ chapter, onWatch }: { chapter: Chapter; onWatch: Watch
 
 function InstrumentHall({ onWatch }: { onWatch: Watch }) {
   const { jumpTo } = useJourney();
+  const locale = useLocale();
+  const ui = useUi();
+  const instrumentFamilies = getInstrumentFamilies(locale);
+  const instruments = getInstruments(locale);
+  const [line1, line2, line3] = ui.journey.instrumentHallLines;
+
   return (
     <section
       data-chapter="nhac-cu"
       data-anchor="nhac-cu"
-      aria-label="Hành lang nhạc cụ dân tộc"
+      aria-label={ui.journey.instrumentHallAria}
       className="flex shrink-0 items-stretch gap-[clamp(2rem,4vw,4.5rem)] pr-[8vw]"
     >
       <header className="flex w-[min(96vw,54rem)] shrink-0 flex-col justify-center px-[6vw]">
         <div data-parallax="0.2" className="will-change-transform">
           <p className="flex items-center gap-4 text-xs tracking-[0.35em] text-accent-ink uppercase">
             <span className="h-px w-14 bg-line" />
-            Phần II
+            {ui.journey.partTwo}
           </p>
           <h2 className="mt-5 font-display text-[clamp(2.8rem,8vw,8rem)] leading-[0.92] font-bold">
-            <span className="block whitespace-nowrap">Hành lang</span>
-            <span className="block whitespace-nowrap text-accent-ink italic">Nhạc cụ</span>
-            <span className="block whitespace-nowrap">Dân tộc</span>
+            <span className="block whitespace-nowrap">{line1}</span>
+            <span className="block whitespace-nowrap text-accent-ink italic">{line2}</span>
+            <span className="block whitespace-nowrap">{line3}</span>
           </h2>
           <div className="mt-7 flex flex-wrap gap-2">
             {instrumentFamilies.map((f) => (
               <button
                 key={f.id}
                 type="button"
-                data-cursor="KHÁM PHÁ"
+                data-cursor={ui.cursor.explore}
                 onClick={() => jumpTo(f.first)}
                 className="rounded-full border border-line px-4 py-2 text-xs tracking-wide transition-colors hover:border-gold hover:bg-gold hover:text-charcoal"
               >
@@ -289,12 +304,12 @@ function InstrumentHall({ onWatch }: { onWatch: Watch }) {
             <p className="mt-2 text-xs leading-relaxed opacity-80">{item.feature}</p>
             <button
               type="button"
-              data-cursor="XEM MV"
+              data-cursor={ui.cursor.watchMv}
               className={watchBtn}
               onClick={() => onWatch(item)}
             >
               <Play className="h-3.5 w-3.5" />
-              Xem MV giao thoa
+              {ui.journey.watchMvBtn}
             </button>
           </div>
         </article>
@@ -304,27 +319,29 @@ function InstrumentHall({ onWatch }: { onWatch: Watch }) {
 }
 
 function Finale() {
+  const ui = useUi();
   return (
     <section
       data-chapter="the-di-san"
       data-anchor="the-di-san"
-      aria-label="Thẻ Di Sản"
+      aria-label={ui.journey.finaleAria}
       className="relative z-[15] grid w-screen shrink-0 content-center items-center gap-6 px-[7vw] py-4 md:grid-cols-2 md:gap-8"
     >
       <div>
-        <p className="text-xs tracking-[0.35em] text-gold uppercase">Khép lại cuộn tranh</p>
+        <p className="text-xs tracking-[0.35em] text-gold uppercase">{ui.journey.finaleKicker}</p>
         <h2 className="mt-3 font-display text-[clamp(2.1rem,6vw,5.5rem)] leading-[0.95] font-bold">
-          Thẻ Di Sản <span className="text-gold italic">Số</span>
+          {ui.journey.finaleTitleStart}{" "}
+          <span className="text-gold italic">{ui.journey.finaleTitleAccent}</span>
         </h2>
         <div className="mt-4 md:mt-5">
           <HeritagePassPanel />
         </div>
         <Link
           to="/dau-truong"
-          data-cursor="KHÁM PHÁ"
+          data-cursor={ui.cursor.explore}
           className="mt-4 inline-flex items-center gap-3 rounded-full border border-gold/60 px-6 py-3 text-sm font-semibold text-gold transition-colors hover:bg-gold hover:text-charcoal md:mt-5"
         >
-          Vào Đấu Trường Di Sản
+          {ui.journey.enterArenaBtn}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -336,6 +353,8 @@ function Finale() {
 }
 
 function Track({ onWatch }: { onWatch: Watch }) {
+  const locale = useLocale();
+  const chapters = getChapters(locale);
   return (
     <>
       <Hero />

@@ -16,16 +16,20 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 import {
-  chapters,
-  instrumentClues,
-  instrumentFamilies,
   instruments,
-  quizQuestions,
-  stationClues,
   stations,
   type Instrument,
-  type Station,
 } from "@/data/heritageData";
+import {
+  getChapters,
+  getInstrumentClues,
+  getInstrumentFamilies,
+  getInstruments,
+  getQuizQuestions,
+  getStationClues,
+  getStations,
+} from "@/data/heritageTranslations";
+import { useLocale, useUi, type Locale } from "@/lib/i18n";
 import {
   CONQUER_SCORE,
   MAX_GAME_SCORE,
@@ -55,12 +59,14 @@ function pickOptions<T extends { id: string }>(correct: T, pool: readonly T[], c
   return shuffle([correct, ...others]);
 }
 
-const familyLabel = (id: Instrument["family"]) =>
-  instrumentFamilies.find((f) => f.id === id)?.label ?? id;
+const familyLabel = (id: Instrument["family"], locale: Locale) =>
+  getInstrumentFamilies(locale).find((f) => f.id === id)?.label ?? id;
 
-const chapterLabel = (id: string) => chapters.find((c) => c.id === id)?.label ?? id;
+const chapterLabel = (id: string, locale: Locale) =>
+  getChapters(locale).find((c) => c.id === id)?.label ?? id;
 
 export function PassModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ui = useUi();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -76,7 +82,7 @@ export function PassModal({ open, onClose }: { open: boolean; onClose: () => voi
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Thẻ Di Sản Số 3D"
+          aria-label={ui.arena.passModalAria}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -94,7 +100,7 @@ export function PassModal({ open, onClose }: { open: boolean; onClose: () => voi
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng Thẻ Di Sản"
+              aria-label={ui.arena.closePassAria}
               className="absolute top-4 right-4 rounded-full border border-gold/40 p-2 text-ivory/80 transition-colors hover:border-gold hover:bg-gold hover:text-charcoal"
             >
               <X className="h-4 w-4" />
@@ -103,9 +109,12 @@ export function PassModal({ open, onClose }: { open: boolean; onClose: () => voi
               <HeritagePassCard sizeClass="h-[min(52vh,27rem)]" />
             </div>
             <div>
-              <p className="text-[11px] tracking-[0.3em] text-gold uppercase">Thẻ Di Sản Số 3D</p>
+              <p className="text-[11px] tracking-[0.3em] text-gold uppercase">
+                {ui.arena.passModalKicker}
+              </p>
               <h2 className="mt-2 font-display text-3xl font-bold">
-                Dấu ấn <span className="text-gold italic">của bạn</span>
+                {ui.arena.passModalTitleStart}{" "}
+                <span className="text-gold italic">{ui.arena.passModalTitleAccent}</span>
               </h2>
               <div className="mt-5">
                 <HeritagePassPanel />
@@ -133,6 +142,7 @@ function GameSummary({
   onLobby: () => void;
   onOpenPass: () => void;
 }) {
+  const ui = useUi();
   useEffect(() => {
     submitScore(gameId, score);
   }, [gameId, score]);
@@ -149,7 +159,7 @@ function GameSummary({
         <Trophy className="h-7 w-7" />
       </div>
       <p className="mt-4 text-xs tracking-[0.3em] text-gold uppercase">
-        {conquered ? "Đã chinh phục thử thách" : "Hoàn thành thử thách"}
+        {conquered ? ui.arena.summaryConquered : ui.arena.summaryCompleted}
       </p>
       <h2 className="mt-2 font-display text-5xl font-bold text-ivory">
         {score} <span className="text-xl font-normal text-gold">/ {MAX_GAME_SCORE}</span>
@@ -162,7 +172,7 @@ function GameSummary({
           className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal transition-colors hover:bg-ivory"
         >
           <Award className="h-4 w-4" />
-          Xem Thẻ Di Sản 3D
+          {ui.arena.viewPassBtn}
         </button>
         <button
           type="button"
@@ -170,7 +180,7 @@ function GameSummary({
           className="inline-flex items-center gap-2 rounded-full border border-gold/60 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-gold hover:text-charcoal"
         >
           <RotateCcw className="h-4 w-4" />
-          Chơi lại
+          {ui.arena.playAgain}
         </button>
         <button
           type="button"
@@ -178,7 +188,7 @@ function GameSummary({
           className="inline-flex items-center gap-2 rounded-full border border-ivory/25 px-5 py-2.5 text-sm font-medium text-ivory/80 transition-colors hover:border-gold hover:text-gold"
         >
           <ArrowLeft className="h-4 w-4" />
-          Về Sảnh Đấu Trường
+          {ui.arena.summaryBackLobby}
         </button>
       </div>
     </motion.div>
@@ -195,14 +205,23 @@ export function SpeedInstrumentGame({
   onLobby: () => void;
   onOpenPass: () => void;
 }) {
+  const locale = useLocale();
+  const ui = useUi();
+  const localizedInstruments = useMemo(() => getInstruments(locale), [locale]);
+  const localizedClues = useMemo(() => getInstrumentClues(locale), [locale]);
+  const instrumentById = useMemo(
+    () => new Map(localizedInstruments.map((inst) => [inst.id, inst])),
+    [localizedInstruments],
+  );
+
   const [seed, setSeed] = useState(0);
   const rounds = useMemo(() => {
     void seed;
     return shuffle(instruments)
       .slice(0, SPEED_ROUNDS)
       .map((item) => ({
-        item,
-        options: pickOptions(item, instruments, 4),
+        itemId: item.id,
+        optionIds: pickOptions(item, instruments, 4).map((o) => o.id),
       }));
   }, [seed]);
 
@@ -216,7 +235,13 @@ export function SpeedInstrumentGame({
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
 
-  const current = rounds[index];
+  const currentRound = rounds[index];
+  const currentItem = currentRound ? instrumentById.get(currentRound.itemId) : undefined;
+  const currentOptions = currentRound
+    ? currentRound.optionIds
+        .map((id) => instrumentById.get(id))
+        .filter((x): x is Instrument => Boolean(x))
+    : [];
   const answered = picked !== null || timedOut;
 
   useEffect(() => {
@@ -235,9 +260,9 @@ export function SpeedInstrumentGame({
   }, [done, answered, index]);
 
   const choose = (optionId: string) => {
-    if (answered || !current) return;
+    if (answered || !currentItem) return;
     setPicked(optionId);
-    if (optionId === current.item.id) {
+    if (optionId === currentItem.id) {
       const nextCombo = combo + 1;
       setCombo(nextCombo);
       setBestCombo((b) => Math.max(b, nextCombo));
@@ -272,12 +297,12 @@ export function SpeedInstrumentGame({
     setDone(false);
   };
 
-  if (done || !current) {
+  if (done || !currentItem) {
     return (
       <GameSummary
         gameId="speed"
         score={score}
-        detail={`Trả lời đúng ${correctCount}/${rounds.length} nhạc cụ · Chuỗi Combo cao nhất: ${bestCombo}.`}
+        detail={ui.arena.speed.summaryDetail(correctCount, rounds.length, bestCombo)}
         onReplay={replay}
         onLobby={onLobby}
         onOpenPass={onOpenPass}
@@ -285,17 +310,17 @@ export function SpeedInstrumentGame({
     );
   }
 
-  const clue = instrumentClues[current.item.id];
+  const clue = localizedClues[currentItem.id];
 
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-gold/25 pb-4">
         <div className="flex items-center gap-3 text-xs tracking-[0.2em] uppercase">
           <span className="text-gold">
-            Câu {index + 1}/{rounds.length}
+            {ui.arena.speed.questionLabel(index + 1, rounds.length)}
           </span>
           <span className="opacity-40">·</span>
-          <span>Điểm: {score}</span>
+          <span>{ui.arena.speed.scoreLabel(score)}</span>
           {combo >= 2 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-crimson px-2.5 py-0.5 text-[11px] font-semibold text-ivory">
               <Flame className="h-3 w-3 text-gold" />
@@ -314,34 +339,34 @@ export function SpeedInstrumentGame({
       <div className="grid items-start gap-6 md:grid-cols-[260px_1fr]">
         <div className="mx-auto flex w-full max-w-[260px] shrink-0 flex-col items-center self-start rounded-2xl border border-gold/30 bg-charcoal/60 p-5">
           <div className="aspect-square w-full overflow-hidden rounded-xl border border-gold/25 bg-ivory">
-            <Illustration id={current.item.id} label={current.item.name} />
+            <Illustration id={currentItem.id} label={currentItem.name} />
           </div>
           <span className="mt-4 rounded-full border border-gold/40 px-3 py-1 text-[11px] tracking-[0.2em] text-gold uppercase">
-            {familyLabel(current.item.family)}
+            {familyLabel(currentItem.family, locale)}
           </span>
         </div>
 
         <div className="flex flex-col justify-between">
           <div>
             <p className="text-[11px] tracking-[0.25em] text-gold uppercase">
-              Nhận diện nhạc cụ truyền thống
+              {ui.arena.speed.heading}
             </p>
             {clue && (
               <div className="mt-3 space-y-2 rounded-xl border border-gold/20 bg-charcoal/50 p-4 text-sm leading-relaxed">
                 <p>
-                  <span className="font-semibold text-gold">Cấu tạo: </span>
+                  <span className="font-semibold text-gold">{ui.arena.speed.buildLabel}</span>
                   {clue.build}
                 </p>
                 <p className="opacity-85">
-                  <span className="font-semibold text-gold">Sắc thái: </span>
+                  <span className="font-semibold text-gold">{ui.arena.speed.toneLabel}</span>
                   {clue.tone}
                 </p>
               </div>
             )}
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {current.options.map((opt) => {
-                const isCorrect = opt.id === current.item.id;
+              {currentOptions.map((opt) => {
+                const isCorrect = opt.id === currentItem.id;
                 const isPicked = opt.id === picked;
                 let cls =
                   "border-gold/35 bg-charcoal/55 hover:border-gold hover:bg-gold/10 text-ivory";
@@ -375,20 +400,20 @@ export function SpeedInstrumentGame({
               animate={{ opacity: 1, y: 0 }}
               className="mt-5 rounded-xl border border-gold/40 bg-charcoal/80 p-4"
             >
-              <p className="text-xs leading-relaxed text-ivory/90">{current.item.feature}</p>
+              <p className="text-xs leading-relaxed text-ivory/90">{currentItem.feature}</p>
               <p className="mt-2 text-xs text-gold">
                 <Music className="mr-1.5 inline h-3.5 w-3.5" />
-                MV giao thoa tiêu biểu: <span className="font-semibold">{current.item.work}</span> —{" "}
-                {current.item.artist}
+                {ui.arena.speed.mvLabel} <span className="font-semibold">{currentItem.work}</span> —{" "}
+                {currentItem.artist}
               </p>
               <div className="mt-4 border-t border-gold/20 pt-3">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-gold uppercase">
-                  Phân biệt 4 nhạc cụ trong câu hỏi:
+                  {ui.arena.speed.compareHeading}
                 </p>
                 <ul className="mt-2 space-y-1.5">
-                  {current.options.map((opt) => {
-                    const isCorrect = opt.id === current.item.id;
-                    const optClue = instrumentClues[opt.id];
+                  {currentOptions.map((opt) => {
+                    const isCorrect = opt.id === currentItem.id;
+                    const optClue = localizedClues[opt.id];
                     const summary = optClue ? optClue.build : opt.feature;
                     return (
                       <li
@@ -402,7 +427,9 @@ export function SpeedInstrumentGame({
                         <span className={`font-semibold ${isCorrect ? "text-gold" : "text-ivory/90"}`}>
                           {opt.name}
                         </span>{" "}
-                        <span className="text-[11px] text-gold/80">({familyLabel(opt.family)})</span>
+                        <span className="text-[11px] text-gold/80">
+                          ({familyLabel(opt.family, locale)})
+                        </span>
                         {": "}
                         <span>{summary}</span>
                       </li>
@@ -415,7 +442,7 @@ export function SpeedInstrumentGame({
                 onClick={next}
                 className="mt-4 rounded-full bg-gold px-5 py-2 text-xs font-semibold text-charcoal transition-colors hover:bg-ivory"
               >
-                {index + 1 >= rounds.length ? "Xem kết quả" : "Câu tiếp theo"}
+                {index + 1 >= rounds.length ? ui.arena.speed.finishBtn : ui.arena.speed.nextBtn}
               </button>
             </motion.div>
           )}
@@ -434,14 +461,23 @@ export function GenreGuessGame({
   onLobby: () => void;
   onOpenPass: () => void;
 }) {
+  const locale = useLocale();
+  const ui = useUi();
+  const localizedStations = useMemo(() => getStations(locale), [locale]);
+  const localizedClues = useMemo(() => getStationClues(locale), [locale]);
+  const stationById = useMemo(
+    () => new Map(localizedStations.map((st) => [st.id, st])),
+    [localizedStations],
+  );
+
   const [seed, setSeed] = useState(0);
   const rounds = useMemo(() => {
     void seed;
     return shuffle(stations)
       .slice(0, GENRE_ROUNDS)
       .map((item) => ({
-        item,
-        options: pickOptions(item, stations, 4),
+        itemId: item.id,
+        optionIds: pickOptions(item, stations, 4).map((o) => o.id),
       }));
   }, [seed]);
 
@@ -450,13 +486,19 @@ export function GenreGuessGame({
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
 
-  const current = rounds[index];
+  const currentRound = rounds[index];
+  const currentItem = currentRound ? stationById.get(currentRound.itemId) : undefined;
+  const currentOptions = currentRound
+    ? currentRound.optionIds
+        .map((id) => stationById.get(id))
+        .filter((x): x is (typeof localizedStations)[number] => Boolean(x))
+    : [];
   const answered = picked !== null;
 
   const choose = (id: string) => {
-    if (answered || !current) return;
+    if (answered || !currentItem) return;
     setPicked(id);
-    if (id === current.item.id) setCorrectCount((c) => c + 1);
+    if (id === currentItem.id) setCorrectCount((c) => c + 1);
   };
 
   const next = () => {
@@ -478,12 +520,12 @@ export function GenreGuessGame({
 
   const score = Math.round((correctCount / rounds.length) * MAX_GAME_SCORE);
 
-  if (done || !current) {
+  if (done || !currentItem) {
     return (
       <GameSummary
         gameId="genre"
         score={score}
-        detail={`Đoán đúng ${correctCount}/${rounds.length} loại hình nghệ thuật truyền thống.`}
+        detail={ui.arena.genre.summaryDetail(correctCount, rounds.length)}
         onReplay={replay}
         onLobby={onLobby}
         onOpenPass={onOpenPass}
@@ -495,32 +537,34 @@ export function GenreGuessGame({
     <div className="mx-auto max-w-4xl">
       <div className="mb-6 flex items-center justify-between border-b border-gold/25 pb-4 text-xs tracking-[0.2em] uppercase">
         <span className="text-gold">
-          Trạm {index + 1}/{rounds.length}
+          {ui.arena.genre.stationLabel(index + 1, rounds.length)}
         </span>
-        <span>Đúng: {correctCount}</span>
+        <span>{ui.arena.genre.correctLabel(correctCount)}</span>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-gold/30 bg-charcoal/60 p-6">
-          <Illustration id={current.item.id} label={current.item.name} />
+      <div className="grid items-start gap-6 md:grid-cols-[260px_1fr]">
+        <div className="mx-auto flex w-full max-w-[260px] shrink-0 flex-col items-center self-start rounded-2xl border border-gold/30 bg-charcoal/60 p-5">
+          <div className="aspect-square w-full overflow-hidden rounded-xl border border-gold/25 bg-ivory">
+            <Illustration id={currentItem.id} label={currentItem.name} />
+          </div>
           <span className="mt-4 rounded-full border border-gold/40 px-3 py-1 text-[11px] tracking-[0.2em] text-gold uppercase">
-            {chapterLabel(current.item.chapter)}
+            {chapterLabel(currentItem.chapter, locale)}
           </span>
         </div>
 
         <div className="flex flex-col justify-between">
           <div>
             <p className="text-[11px] tracking-[0.25em] text-gold uppercase">
-              Đoán loại hình âm nhạc cổ truyền
+              {ui.arena.genre.heading}
             </p>
             <div className="mt-3 rounded-xl border border-gold/20 bg-charcoal/50 p-4 text-sm leading-relaxed">
-              <span className="font-semibold text-gold">Gợi ý diễn xướng: </span>
-              {stationClues[current.item.id]}
+              <span className="font-semibold text-gold">{ui.arena.genre.clueLabel}</span>
+              {localizedClues[currentItem.id]}
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {current.options.map((opt) => {
-                const isCorrect = opt.id === current.item.id;
+              {currentOptions.map((opt) => {
+                const isCorrect = opt.id === currentItem.id;
                 const isPicked = opt.id === picked;
                 let cls =
                   "border-gold/35 bg-charcoal/55 hover:border-gold hover:bg-gold/10 text-ivory";
@@ -554,18 +598,18 @@ export function GenreGuessGame({
               animate={{ opacity: 1, y: 0 }}
               className="mt-5 rounded-xl border border-gold/40 bg-charcoal/80 p-4"
             >
-              <p className="text-xs leading-relaxed text-ivory/90">{current.item.feature}</p>
+              <p className="text-xs leading-relaxed text-ivory/90">{currentItem.feature}</p>
               <p className="mt-2 text-xs text-gold">
                 <Music className="mr-1.5 inline h-3.5 w-3.5" />
-                MV tiêu biểu: <span className="font-semibold">{current.item.work}</span> —{" "}
-                {current.item.artist}
+                {ui.arena.genre.mvLabel} <span className="font-semibold">{currentItem.work}</span> —{" "}
+                {currentItem.artist}
               </p>
               <button
                 type="button"
                 onClick={next}
                 className="mt-4 rounded-full bg-gold px-5 py-2 text-xs font-semibold text-charcoal transition-colors hover:bg-ivory"
               >
-                {index + 1 >= rounds.length ? "Xem kết quả" : "Câu tiếp theo"}
+                {index + 1 >= rounds.length ? ui.arena.genre.finishBtn : ui.arena.genre.nextBtn}
               </button>
             </motion.div>
           )}
@@ -594,37 +638,54 @@ export function MatchHeritageGame({
   onLobby: () => void;
   onOpenPass: () => void;
 }) {
+  const locale = useLocale();
+  const ui = useUi();
   const [mode, setMode] = useState<MatchMode>("instruments");
   const [seed, setSeed] = useState(0);
 
-  const { leftCards, rightCards } = useMemo(() => {
+  const { leftIds, rightIds } = useMemo(() => {
     void seed;
-    const pairs: MatchPair[] =
-      mode === "instruments"
-        ? shuffle(instruments)
-            .slice(0, MATCH_COUNT)
-            .map((inst) => ({
-              id: inst.id,
-              leftTitle: inst.name,
-              rightTitle: familyLabel(inst.family),
-              rightSub: instrumentClues[inst.id]?.tone ?? inst.work,
-              illustrationId: inst.id,
-            }))
-        : shuffle(stations)
-            .slice(0, MATCH_COUNT)
-            .map((st: Station) => ({
-              id: st.id,
-              leftTitle: st.name,
-              rightTitle: chapterLabel(st.chapter),
-              rightSub: st.work,
-              illustrationId: st.id,
-            }));
-
+    const poolIds = (mode === "instruments" ? instruments : stations).map((x) => x.id);
+    const pickedIds = shuffle(poolIds).slice(0, MATCH_COUNT);
     return {
-      leftCards: shuffle(pairs),
-      rightCards: shuffle(pairs),
+      leftIds: shuffle(pickedIds),
+      rightIds: shuffle(pickedIds),
     };
   }, [mode, seed]);
+
+  const { leftCards, rightCards } = useMemo(() => {
+    const localizedInstruments = getInstruments(locale);
+    const localizedStations = getStations(locale);
+    const localizedClues = getInstrumentClues(locale);
+    const pairById = new Map<string, MatchPair>();
+
+    if (mode === "instruments") {
+      for (const inst of localizedInstruments) {
+        pairById.set(inst.id, {
+          id: inst.id,
+          leftTitle: inst.name,
+          rightTitle: familyLabel(inst.family, locale),
+          rightSub: localizedClues[inst.id]?.tone ?? inst.work,
+          illustrationId: inst.id,
+        });
+      }
+    } else {
+      for (const st of localizedStations) {
+        pairById.set(st.id, {
+          id: st.id,
+          leftTitle: st.name,
+          rightTitle: chapterLabel(st.chapter, locale),
+          rightSub: st.work,
+          illustrationId: st.id,
+        });
+      }
+    }
+
+    return {
+      leftCards: leftIds.map((id) => pairById.get(id)).filter((x): x is MatchPair => Boolean(x)),
+      rightCards: rightIds.map((id) => pairById.get(id)).filter((x): x is MatchPair => Boolean(x)),
+    };
+  }, [leftIds, rightIds, mode, locale]);
 
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [selectedRight, setSelectedRight] = useState<string | null>(null);
@@ -695,7 +756,7 @@ export function MatchHeritageGame({
       <GameSummary
         gameId="match"
         score={score}
-        detail={`Hoàn thành ${MATCH_COUNT} cặp trong ${seconds} giây · ${moves} lượt chọn (${mistakes} lần ghép nhầm).`}
+        detail={ui.arena.match.summaryDetail(MATCH_COUNT, seconds, moves, mistakes)}
         onReplay={() => resetBoard(mode)}
         onLobby={onLobby}
         onOpenPass={onOpenPass}
@@ -716,7 +777,7 @@ export function MatchHeritageGame({
                 : "border border-gold/40 text-ivory/80 hover:border-gold"
             }`}
           >
-            (A) Nhạc cụ ↔ Hình & Bộ
+            {ui.arena.match.modeInstruments}
           </button>
           <button
             type="button"
@@ -727,14 +788,17 @@ export function MatchHeritageGame({
                 : "border border-gold/40 text-ivory/80 hover:border-gold"
             }`}
           >
-            (B) Loại hình ↔ Vùng miền
+            {ui.arena.match.modeStations}
           </button>
         </div>
         <div className="flex items-center gap-4 text-xs tracking-[0.15em] uppercase">
           <span>
-            Đã nối: <strong className="text-gold">{matched.length}/{MATCH_COUNT}</strong>
+            {ui.arena.match.matchedLabel}{" "}
+            <strong className="text-gold">
+              {matched.length}/{MATCH_COUNT}
+            </strong>
           </span>
-          <span>Lượt: {moves}</span>
+          <span>{ui.arena.match.movesLabel(moves)}</span>
           <span className="inline-flex items-center gap-1 text-gold">
             <Clock className="h-3.5 w-3.5" />
             {seconds}s
@@ -745,7 +809,7 @@ export function MatchHeritageGame({
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-3">
           <p className="text-[11px] tracking-[0.25em] text-gold uppercase">
-            {mode === "instruments" ? "Tên nhạc cụ" : "Loại hình nghệ thuật"}
+            {mode === "instruments" ? ui.arena.match.leftInstruments : ui.arena.match.leftStations}
           </p>
           {leftCards.map((card) => {
             const isMatched = matched.includes(card.id);
@@ -776,7 +840,7 @@ export function MatchHeritageGame({
 
         <div className="space-y-3">
           <p className="text-[11px] tracking-[0.25em] text-gold uppercase">
-            {mode === "instruments" ? "Hình minh họa & Nhóm bộ" : "Vùng miền & Tác phẩm"}
+            {mode === "instruments" ? ui.arena.match.rightInstruments : ui.arena.match.rightStations}
           </p>
           {rightCards.map((card) => {
             const isMatched = matched.includes(card.id);
@@ -826,12 +890,15 @@ export function QuizChallengeGame({
   onLobby: () => void;
   onOpenPass: () => void;
 }) {
+  const locale = useLocale();
+  const ui = useUi();
+  const questions = useMemo(() => getQuizQuestions(locale), [locale]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
 
-  const current = quizQuestions[index];
+  const current = questions[index];
   const answered = picked !== null;
 
   const choose = (optIdx: number) => {
@@ -841,7 +908,7 @@ export function QuizChallengeGame({
   };
 
   const next = () => {
-    if (index + 1 >= quizQuestions.length) {
+    if (index + 1 >= questions.length) {
       setDone(true);
       return;
     }
@@ -856,14 +923,14 @@ export function QuizChallengeGame({
     setDone(false);
   };
 
-  const score = Math.round((correctCount / quizQuestions.length) * MAX_GAME_SCORE);
+  const score = Math.round((correctCount / questions.length) * MAX_GAME_SCORE);
 
   if (done || !current) {
     return (
       <GameSummary
         gameId="quiz"
         score={score}
-        detail={`Trả lời đúng ${correctCount}/${quizQuestions.length} câu hỏi di sản & giao thoa đương đại.`}
+        detail={ui.arena.quiz.summaryDetail(correctCount, questions.length)}
         onReplay={replay}
         onLobby={onLobby}
         onOpenPass={onOpenPass}
@@ -871,16 +938,16 @@ export function QuizChallengeGame({
     );
   }
 
-  const progress = ((index + (answered ? 1 : 0)) / quizQuestions.length) * 100;
+  const progress = ((index + (answered ? 1 : 0)) / questions.length) * 100;
 
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6">
         <div className="flex items-center justify-between text-xs tracking-[0.2em] uppercase">
           <span className="text-gold">
-            Câu {index + 1}/{quizQuestions.length}
+            {ui.arena.quiz.questionLabel(index + 1, questions.length)}
           </span>
-          <span>Đúng: {correctCount}</span>
+          <span>{ui.arena.quiz.correctLabel(correctCount)}</span>
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-ivory/15">
           <div
@@ -891,7 +958,9 @@ export function QuizChallengeGame({
       </div>
 
       <div className="rounded-2xl border border-gold/30 bg-charcoal/60 p-6 md:p-8">
-        <p className="text-[11px] tracking-[0.25em] text-gold uppercase">Thử thách kiến thức</p>
+        <p className="text-[11px] tracking-[0.25em] text-gold uppercase">
+          {current.topic || ui.arena.quiz.heading}
+        </p>
         <h2 className="mt-3 font-display text-2xl leading-snug font-semibold text-ivory">
           {current.question}
         </h2>
@@ -937,7 +1006,7 @@ export function QuizChallengeGame({
               onClick={next}
               className="mt-4 rounded-full bg-gold px-5 py-2 text-xs font-semibold text-charcoal transition-colors hover:bg-ivory"
             >
-              {index + 1 >= quizQuestions.length ? "Xem kết quả" : "Câu tiếp theo"}
+              {index + 1 >= questions.length ? ui.arena.quiz.finishBtn : ui.arena.quiz.nextBtn}
             </button>
           </motion.div>
         )}
