@@ -5,6 +5,7 @@ export type HeritageItem = {
   work: string;
   artist: string;
   feature: string;
+  infoDescription: string;
   youtube: string;
 };
 
@@ -67,6 +68,7 @@ export const stations: Station[] = [
     artist: "Hòa Minzy ft. NSƯT Xuân Hinh x Masew x Tuấn Cry",
     feature:
       "Khai thác lối hát đối đáp giao duyên đặc trưng vùng Kinh Bắc cùng cách luyến láy nảy hạt mượt mà; tái hiện áo tứ thân, nón quai thao, tục mời trầu và tinh thần sinh hoạt cộng đồng rộn ràng.",
+    infoDescription: 'Loại hình dân ca giao duyên nổi tiếng ở vùng Kinh Bắc, thường được thể hiện qua hình thức hát đối đáp giữa liền anh và liền chị. Quan họ nổi bật với giai điệu mượt mà và lời ca giàu tình cảm.',
     youtube: "http://www.youtube.com/watch?v=CL13X-8o4h0",
   },
   {
@@ -78,6 +80,7 @@ export const stations: Station[] = [
     artist: "Kiều Anh x Tuấn Cry x DuongK",
     feature:
       "Kế thừa kỹ thuật thanh nhạc tinh tế (nhả chữ tròn vành, ém hơi, ngân rung, nảy hạt) dựa trên khuôn phách ca trù cổ trong không gian đài các kết hợp âm nhạc điện tử đương đại.",
+    infoDescription: 'Loại hình nghệ thuật diễn xướng truyền thống kết hợp giữa ca hát, thơ ca và nhạc cụ. Ca trù thường có ca nương hát cùng đàn đáy và tiếng phách, mang tính nghệ thuật và tính bác học cao.',
     youtube: "https://www.youtube.com/watch?v=mEo5iHQifts",
   },
   {
@@ -89,6 +92,7 @@ export const stations: Station[] = [
     artist: "Hà Myo x Thế Phương VBK",
     feature:
       'Đưa nguyên bản các câu hát lề lối và hát hội đặc trưng đất Tổ (tiếng đưa hơi "í a") hòa quyện cùng nhịp trống và nhạc điện tử/Rap tại Đền Hùng và đồi chè Long Cốc.',
+    infoDescription: 'Loại hình dân ca nghi lễ có nguồn gốc từ vùng đất Phú Thọ, gắn với tín ngưỡng thờ cúng Hùng Vương. Hát Xoan thường được biểu diễn vào dịp đầu xuân, kết hợp hát, múa và nhạc cụ dân gian.',
     youtube: "http://www.youtube.com/watch?v=rqozqSNBgZI",
   },
   {
@@ -100,6 +104,7 @@ export const stations: Station[] = [
     artist: "Hòa Minzy x Masew",
     feature:
       "Khai thác hình tượng Thị Mầu đanh đá, lẳng lơ nhưng khát khao tự do cùng lối luyến láy, châm biếm duyên dáng của sân khấu chèo Bắc Bộ trên bản phối điện tử mạnh mẽ.",
+    infoDescription: 'Loại hình sân khấu dân gian phổ biến ở miền Bắc Việt Nam. Chèo kết hợp hát, múa, diễn xuất và âm nhạc, thường phản ánh đời sống xã hội, tình cảm và những câu chuyện dân gian bằng hình thức hài hước, gần gũi.',
     youtube: "http://www.youtube.com/watch?v=0yHtYPeK2Jg",
   },
   {
@@ -111,6 +116,7 @@ export const stations: Station[] = [
     artist: "Hoàng Thùy Linh",
     feature:
       "Tái hiện tinh thần ước lệ, tạo hình phục trang, hóa trang, ngôn ngữ hình thể uy nghi, khí phách và chiều sâu tâm linh đặc trưng giữa bối cảnh âm nhạc hiện đại.",
+    infoDescription: 'Nghệ thuật sân khấu cổ truyền phát triển mạnh ở miền Trung và miền Nam. Tuồng nổi bật với hóa trang cầu kỳ, động tác ước lệ và lối diễn cách điệu, thường khai thác các câu chuyện lịch sử và đề cao đạo lý.',
     youtube: "http://www.youtube.com/watch?v=BGSMfgcC6tI",
   },
   {
@@ -122,6 +128,7 @@ export const stations: Station[] = [
     artist: "Sài Gòn Ơi! Band",
     feature:
       "Giữ gìn nét trang nghiêm, quy củ và hệ thống làn điệu cung đình kinh điển xứ Huế xưa qua dàn nhạc cụ dân tộc phối khí tươi mới.",
+    infoDescription: 'Loại hình âm nhạc cung đình từng được biểu diễn trong các nghi lễ của triều đình phong kiến Việt Nam, đặc biệt dưới triều Nguyễn. Nhã nhạc có tính trang nghiêm, quy chuẩn và mang giá trị lịch sử, văn hóa đặc sắc.',
     youtube: "http://www.youtube.com/watch?v=X8uosGjulN8",
   },
   {
@@ -133,6 +140,7 @@ export const stations: Station[] = [
     artist: "Tố My",
     feature:
       "Đưa lối hô thai, rao bài duyên dáng, mộc mạc, hóm hỉnh của anh hiệu, chị hiệu miền Trung và không khí hội hè tương tác lên nền nhạc sôi động.",
+    infoDescription: 'Loại hình nghệ thuật dân gian phổ biến ở miền Trung, kết hợp giữa âm nhạc, diễn xướng và trò chơi dân gian. Người tham gia vừa thưởng thức câu hát vừa chơi bài trong không khí lễ hội vui tươi.',
     youtube: "http://www.youtube.com/watch?v=-SsMkMso9eY",
   },
   {
@@ -144,6 +152,7 @@ export const stations: Station[] = [
     artist: "Phương Mỹ Chi ft. Tiêu Minh Phụng",
     feature:
       "Tái hiện sự mộc mạc, phóng khoáng của sinh hoạt miệt vườn Nam Bộ qua câu luyến láy mềm mại hòa cùng tiếng đàn dân tộc trữ tình, sâu lắng.",
+    infoDescription: 'Loại hình âm nhạc truyền thống của người dân Nam Bộ, kết hợp giữa đàn và ca hát. Âm nhạc mang tính ngẫu hứng, phóng khoáng, thể hiện tâm hồn và đời sống tình cảm của người miền Nam.',
     youtube: "http://www.youtube.com/watch?v=A63b8_zKxNo",
   },
   {
@@ -155,6 +164,7 @@ export const stations: Station[] = [
     artist: "Phương Mỹ Chi x DTAP",
     feature:
       "Khai thác hơi thở vọng cổ, cách ngân nga giàu tự sự và tính kịch giàu cảm xúc của sân khấu Cải lương Nam Bộ đan xen nhịp điệu hiện đại.",
+    infoDescription: 'Loại hình sân khấu truyền thống phát triển ở Nam Bộ vào đầu thế kỷ XX. Cải lương kết hợp âm nhạc, ca hát và diễn xuất, thường khai thác các câu chuyện về tình yêu, gia đình, xã hội và lịch sử.',
     youtube: "http://www.youtube.com/watch?v=cU1GSszAVi4",
   },
   {
@@ -166,6 +176,7 @@ export const stations: Station[] = [
     artist: "Tóc Tiên x Touliver",
     feature:
       "Tái hiện nhịp điệu dồn dập, âm vang cộng hưởng và tinh thần lễ hội cộng đồng rực lửa của đại ngàn chuyển hóa thành năng lượng nhạc điện tử bùng nổ.",
+    infoDescription: 'Không gian văn hóa đặc trưng của các dân tộc Tây Nguyên, gắn liền với cồng chiêng trong các nghi lễ, lễ hội và sinh hoạt cộng đồng. Đây không chỉ là âm nhạc mà còn thể hiện tín ngưỡng và bản sắc văn hóa của người dân nơi đây.',
     youtube: "http://www.youtube.com/watch?v=Rz4FbACtfd0",
   },
   {
@@ -177,6 +188,7 @@ export const stations: Station[] = [
     artist: "Double2T x Masew",
     feature:
       "Khai thác âm sắc mộc mạc của đàn tính, cách hát kể nhịp nhàng và nét duyên giao duyên bản làng miền núi phía Bắc kết hợp Trap/Hip-hop.",
+    infoDescription: 'Loại hình diễn xướng tín ngưỡng dân gian của các dân tộc Tày, Nùng và Thái. Then kết hợp hát, đàn tính và nghi lễ, thể hiện quan niệm tâm linh, đời sống tinh thần và ước vọng bình an của cộng đồng.',
     youtube: "http://www.youtube.com/watch?v=ZbR6dYkqorI",
   },
 ];
@@ -197,6 +209,7 @@ export const instruments: Instrument[] = [
     artist: "K-ICM x Jack",
     feature:
       'Tiếng đàn đơn dây với kỹ thuật nhấn nhả, vuốt cần mềm mại tạo quãng ngân rung da diết như "tiếng lòng".',
+    infoDescription: 'Nhạc cụ dân tộc độc đáo của Việt Nam, chỉ có một dây. Đàn tạo âm thanh bằng cách gảy dây kết hợp với cần đàn để thay đổi cao độ, tạo nên âm sắc mềm mại, sâu lắng và giàu cảm xúc.',
     youtube: "http://www.youtube.com/watch?v=j8U06veqxdU",
   },
   {
@@ -208,6 +221,7 @@ export const instruments: Instrument[] = [
     artist: "Đức Phúc",
     feature:
       "Tiếng gảy thanh thoát, cú vê, rung và luyến nhanh gợi mở không gian hoài niệm trên nền Pop Ballad.",
+    infoDescription: 'Nhạc cụ dây gảy truyền thống, có hình dáng dài, mặt đàn cong và nhiều dây. Âm thanh trong trẻo, thanh thoát, thường được sử dụng trong nhạc dân gian và nhạc truyền thống.',
     youtube: "http://www.youtube.com/watch?v=DZDYZ9nRHfU",
   },
   {
@@ -219,6 +233,7 @@ export const instruments: Instrument[] = [
     artist: "Masew ft. Tuấn Cry",
     feature:
       "Âm thanh vang, sáng, dứt khoát dẫn dắt giai điệu dân gian nối liền nhịp điệu điện tử hiện đại.",
+    infoDescription: 'Nhạc cụ dây gảy có mặt đàn hình tròn giống mặt trăng, thường có hai dây. Đàn có âm thanh vang, sáng, thường xuất hiện trong hát Chèo, Ca trù và Đờn ca tài tử.',
     youtube: "http://www.youtube.com/watch?v=iOmXKckyAq0",
   },
   {
@@ -230,6 +245,7 @@ export const instruments: Instrument[] = [
     artist: "Hà Myo x Thế Phương VBK",
     feature:
       "Tiếng kéo vĩ ngân dài, da diết gần gũi giọng hát dân gian khi đặt cạnh beat Rap và EDM sôi động.",
+    infoDescription: 'Nhạc cụ dây kéo có hai dây, sử dụng cung vĩ để tạo âm thanh. Đàn có âm sắc da diết, giàu biểu cảm, thường dùng trong các loại hình âm nhạc dân gian Việt Nam.',
     youtube: "http://www.youtube.com/watch?v=PEVzwms9Aao",
   },
   {
@@ -241,6 +257,7 @@ export const instruments: Instrument[] = [
     artist: "Hoàng Thùy Linh, Đen",
     feature:
       "Âm trầm ấm, mộc mạc, lối đệm nâng đỡ gắn với Ca trù, Chầu văn tạo chiều sâu cổ kính, linh thiêng.",
+    infoDescription: 'Nhạc cụ dây gảy có ba dây, cần đàn dài và mặt đàn hình thang. Đây là nhạc cụ đặc trưng trong nghệ thuật Ca trù, thường kết hợp với đàn đáy, phách và giọng hát.',
     youtube: "http://www.youtube.com/watch?v=iHhVEKsJBUA",
   },
   {
@@ -252,6 +269,7 @@ export const instruments: Instrument[] = [
     artist: "Sơn Tùng M-TP",
     feature:
       "Tiếng sáo trong trẻo, bay bổng dệt không gian cổ trang, lãng mạn tương phản với trống điện tử.",
+    infoDescription: 'Nhạc cụ hơi được làm từ ống tre hoặc trúc, tạo âm thanh bằng cách thổi qua lỗ sáo. Tiếng sáo trong trẻo, nhẹ nhàng, thường mô phỏng âm thanh thiên nhiên và cuộc sống làng quê.',
     youtube: "http://www.youtube.com/watch?v=Llw9Q6akRo4",
   },
   {
@@ -263,6 +281,7 @@ export const instruments: Instrument[] = [
     artist: "Hoàng Thùy Linh",
     feature:
       "Âm thanh rộn ràng, dồn dập giàu sức sống lễ hội núi rừng Tây Bắc trong bản Pop/Dance.",
+    infoDescription: "Nhạc cụ hơi đa thanh được làm từ nhiều ống tre hoặc nứa ghép với nhau. Khèn gắn bó với đời sống văn hóa của nhiều dân tộc miền núi, đặc biệt là người H'Mông, thường dùng trong lễ hội và sinh hoạt cộng đồng.",
     youtube: "http://www.youtube.com/watch?v=JAhdeizXpaQ",
   },
   {
@@ -274,6 +293,7 @@ export const instruments: Instrument[] = [
     artist: "Masew x Hà Myo",
     feature:
       "Âm sắc vang, khỏe, đậm hơi thở nghi lễ tạo điểm nhấn sắc nét và nâng đỡ cao trào điện tử.",
+    infoDescription: 'Nhạc cụ hơi sử dụng dăm kép để tạo âm thanh vang, khỏe và có độ ngân. Thường xuất hiện trong các nghi lễ, đám rước, lễ hội và biểu diễn nghệ thuật truyền thống.',
     youtube: "http://www.youtube.com/watch?v=QMkJOtnHp7c",
   },
   {
@@ -285,6 +305,7 @@ export const instruments: Instrument[] = [
     artist: "Tự Long, SOOBIN, Cường Seven",
     feature:
       "Nhịp trống giữ phách, trình diễn nội lực trên sân khấu tạo lực đẩy mạnh mẽ cho bản phối hiện đại.",
+    infoDescription: 'Nhạc cụ gõ có cấu tạo gồm thân trống và mặt trống, thường làm từ gỗ và da động vật. Trống tạo nhịp điệu, giữ tiết tấu và góp phần tạo không khí trong lễ hội, nghi lễ và biểu diễn dân gian.',
     youtube: "http://www.youtube.com/watch?v=nXiwlKJSkHY",
   },
   {
@@ -296,6 +317,7 @@ export const instruments: Instrument[] = [
     artist: "DTAP x NSND Thanh Hoa x Trúc Nhân x Phương Mỹ Chi",
     feature:
       "Độ vang vọng, ngân dài trang nghiêm của hợp kim đồng khơi dậy sự quy tụ và niềm tự hào cộng đồng.",
+    infoDescription: 'Nhạc cụ gõ bằng đồng, có hình tròn và thường được sử dụng theo từng bộ. Cồng chiêng có âm thanh vang vọng, gắn liền với đời sống tâm linh, lễ hội và sinh hoạt cộng đồng của nhiều dân tộc Việt Nam.',
     youtube: "http://www.youtube.com/watch?v=HX3UcwUYMjM",
   },
   {
@@ -306,6 +328,7 @@ export const instruments: Instrument[] = [
     work: "Kẽo Cà Kẽo Kẹt",
     artist: "Hoàng Thùy Linh",
     feature: "Tiếng gõ tre gỗ giòn, đanh định hình nhịp phách biến tấu thành lớp bộ gõ sáng tạo.",
+    infoDescription: 'Nhạc cụ gõ thường được làm từ gỗ hoặc tre, dùng để giữ nhịp và tạo tiết tấu. Phách có vai trò quan trọng trong Ca trù và một số loại hình nghệ thuật truyền thống khác.',
     youtube: "http://www.youtube.com/watch?v=bbparYMZ1tg",
   },
 ];

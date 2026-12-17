@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Info, Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -19,12 +19,11 @@ import { CloudMotif, DrumMotif, HeroDrumVector } from "./DrumMotif";
 import { HeritagePassCard, HeritagePassPanel } from "./HeritagePass";
 import { Illustration } from "./illustrations";
 import { JourneyEngine, useJourney } from "./JourneyEngine";
+import { InfoModal } from "./InfoModal";
 import { MvModal } from "./MvModal";
 
 type Watch = (item: HeritageItem) => void;
-
-const watchBtn =
-  "mt-4 inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-medium tracking-wide transition-colors hover:border-gold hover:bg-gold hover:text-charcoal";
+type Inform = (item: HeritageItem) => void;
 
 function Backdrop() {
   return (
@@ -182,10 +181,12 @@ function StationCard({
   item,
   high,
   onWatch,
+  onInfo,
 }: {
   item: HeritageItem;
   high: boolean;
   onWatch: Watch;
+  onInfo: Inform;
 }) {
   const ui = useUi();
   return (
@@ -210,22 +211,32 @@ function StationCard({
           <p className="mt-2 text-sm font-medium">{item.work}</p>
           <p className="text-xs opacity-70">{item.artist}</p>
           <p className="mt-2 text-[13px] leading-relaxed opacity-80">{item.feature}</p>
-          <button
-            type="button"
-            data-cursor={ui.cursor.watchMv}
-            className={watchBtn}
-            onClick={() => onWatch(item)}
-          >
-            <Play className="h-3.5 w-3.5" />
-            {ui.journey.watchMvBtn}
-          </button>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-cursor={ui.cursor.watchMv}
+              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-medium tracking-wide transition-colors hover:border-gold hover:bg-gold hover:text-charcoal"
+              onClick={() => onWatch(item)}
+            >
+              <Play className="h-3.5 w-3.5" />
+              {ui.journey.watchMvBtn}
+            </button>
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-medium tracking-wide transition-colors hover:border-gold hover:bg-gold hover:text-charcoal"
+              onClick={() => onInfo(item)}
+            >
+              <Info className="h-3.5 w-3.5" />
+              Thông tin
+            </button>
+          </div>
         </div>
       </div>
     </article>
   );
 }
 
-function ChapterSection({ chapter, onWatch }: { chapter: Chapter; onWatch: Watch }) {
+function ChapterSection({ chapter, onWatch, onInfo }: { chapter: Chapter; onWatch: Watch; onInfo: Inform }) {
   const locale = useLocale();
   const items = getStations(locale).filter((s) => s.chapter === chapter.id);
   return (
@@ -238,13 +249,13 @@ function ChapterSection({ chapter, onWatch }: { chapter: Chapter; onWatch: Watch
     >
       <Gate chapter={chapter} />
       {items.map((item, i) => (
-        <StationCard key={item.id} item={item} high={i % 2 === 0} onWatch={onWatch} />
+        <StationCard key={item.id} item={item} high={i % 2 === 0} onWatch={onWatch} onInfo={onInfo} />
       ))}
     </section>
   );
 }
 
-function InstrumentHall({ onWatch }: { onWatch: Watch }) {
+function InstrumentHall({ onWatch, onInfo }: { onWatch: Watch; onInfo: Inform }) {
   const { jumpTo } = useJourney();
   const locale = useLocale();
   const ui = useUi();
@@ -304,15 +315,25 @@ function InstrumentHall({ onWatch }: { onWatch: Watch }) {
             <p className="mt-1 text-sm font-medium">{item.work}</p>
             <p className="text-xs opacity-70">{item.artist}</p>
             <p className="mt-2 text-xs leading-relaxed opacity-80">{item.feature}</p>
-            <button
-              type="button"
-              data-cursor={ui.cursor.watchMv}
-              className={watchBtn}
-              onClick={() => onWatch(item)}
-            >
-              <Play className="h-3.5 w-3.5" />
-              {ui.journey.watchMvBtn}
-            </button>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-cursor={ui.cursor.watchMv}
+                className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-medium tracking-wide transition-colors hover:border-gold hover:bg-gold hover:text-charcoal"
+                onClick={() => onWatch(item)}
+              >
+                <Play className="h-3.5 w-3.5" />
+                {ui.journey.watchMvBtn}
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-medium tracking-wide transition-colors hover:border-gold hover:bg-gold hover:text-charcoal"
+                onClick={() => onInfo(item)}
+              >
+                <Info className="h-3.5 w-3.5" />
+                Thông tin
+              </button>
+            </div>
           </div>
         </article>
       ))}
@@ -354,16 +375,16 @@ function Finale() {
   );
 }
 
-function Track({ onWatch }: { onWatch: Watch }) {
+function Track({ onWatch, onInfo }: { onWatch: Watch; onInfo: Inform }) {
   const locale = useLocale();
   const chapters = getChapters(locale);
   return (
     <>
       <Hero />
       {chapters.map((c) => (
-        <ChapterSection key={c.id} chapter={c} onWatch={onWatch} />
+        <ChapterSection key={c.id} chapter={c} onWatch={onWatch} onInfo={onInfo} />
       ))}
-      <InstrumentHall onWatch={onWatch} />
+      <InstrumentHall onWatch={onWatch} onInfo={onInfo} />
       <Finale />
     </>
   );
@@ -378,9 +399,19 @@ function Modal({ item, onClose }: { item: HeritageItem | null; onClose: () => vo
   return <MvModal item={item} onClose={onClose} />;
 }
 
+function Information({ item, onClose }: { item: HeritageItem | null; onClose: () => void }) {
+  const { setLocked } = useJourney();
+  useEffect(() => {
+    setLocked(item !== null);
+  }, [item, setLocked]);
+  return <InfoModal item={item} onClose={onClose} />;
+}
+
 export function Journey() {
   const [watching, setWatching] = useState<HeritageItem | null>(null);
+  const [informing, setInforming] = useState<HeritageItem | null>(null);
   const close = useCallback(() => setWatching(null), []);
+  const closeInfo = useCallback(() => setInforming(null), []);
   return (
     <>
       <JourneyEngine
@@ -392,10 +423,11 @@ export function Journey() {
             <ScrollHint />
             <Scrubber />
             <Modal item={watching} onClose={close} />
+            <Information item={informing} onClose={closeInfo} />
           </>
         }
       >
-        <Track onWatch={setWatching} />
+        <Track onWatch={setWatching} onInfo={setInforming} />
       </JourneyEngine>
     </>
   );
